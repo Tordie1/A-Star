@@ -3,7 +3,7 @@
 class cell {
 public:
 	std::vector<cell*> neighbors;
-	cell(std::vector<cell*> neighbors_) : neighbors_(std::move(neighbors)) {}
+	cell(std::vector<cell*>&& neighbors_) : neighbors(std::move(neighbors_)) {}
 };
 
 class aStar {
@@ -43,7 +43,8 @@ public:
 				else {
 					neighbors.push_back(cells[x][y - 1]);
 				}
-				cells[y][x] = new cell(neighbors);
+				cells[y][x] = new cell(std::move(neighbors));
+				
 			}
 		}
 	}
