@@ -1,26 +1,62 @@
 #include <vector>
+#include <cmath>
 
-class cell {
-public:
+struct vector2 {
+	float x;
+	float y;
+
+	vector2(float x_, float y_) : x(x_), y(y_) {}
+
+	vector2 operator+(const vector2& other) const {
+		return vector2(x + other.x, y + other.y);
+	}
+
+	vector2 operator-(const vector2& other) const {
+		return vector2(x - other.x, y - other.y);
+	}
+
+	vector2 operator*(float scalar) const {
+		return vector2(x * scalar, y * scalar);
+	}
+
+	vector2 operator/(float scalar) const {
+		return vector2(x / scalar, y / scalar);
+	}
+
+	float magnitude() const {
+		return std::sqrt(x * x + y * y);
+	}
+};
+
+struct cell {
+	vector2 pos;
 	std::vector<cell*> neighbors;
-	cell(std::vector<cell*>&& neighbors_) : neighbors(std::move(neighbors_)) {}
+	cell* previous = NULL;
+	cell(std::vector<cell*>&& neighbors_, vector2 pos_) : neighbors(std::move(neighbors_)), pos(pos_) {}
 };
 
 class aStar {
 private:
-	std::vector<std::vector<cell*>> cells;
 	std::vector<std::vector<float>> gScore;
 	std::vector<std::vector<float>> fScore;
 	std::vector<cell*> openSet;
 	std::vector<cell*> closedSet;
 public:
-	aStar(int width, int height) :
+	std::vector<std::vector<cell*>> cells;
+	aStar(unsigned int width, unsigned int height) :
 		cells(height, std::vector<cell*>(width)),
 		gScore(height, std::vector<float>(width, std::numeric_limits<float>::max())),
 		fScore(height, std::vector<float>(width, std::numeric_limits<float>::max()))
 	{
-		for (int y = 0; y < height - 1; y++) {
-			for (int x = 0; x < width - 1; x++) {
+		// Initialize cells first
+		for (unsigned int y = 0; y < height; y++) {
+			for (unsigned int x = 0; x < width; x++) {
+				cells[x][y] = new cell(std::vector<cell*>(), vector2(static_cast<float>(x), static_cast<float>(y)));
+			}
+		}
+		// Then the neighbors
+		for (unsigned int y = 0; y < height ; y++) {
+			for (unsigned int x = 0; x < width; x++) {
 				std::vector<cell*> neighbors;
 				if (x == 0) {
 					neighbors.push_back(cells[x + 1][y]);
@@ -43,12 +79,12 @@ public:
 				else {
 					neighbors.push_back(cells[x][y - 1]);
 				}
-				cells[y][x] = new cell(std::move(neighbors));
-				
+				cells[x][y]->neighbors = std::move(neighbors);
 			}
 		}
 	}
 	void findBestPath(cell* start, cell* end) {
-		
+		openSet.push_back(start);
+
 	}
 };
