@@ -58,7 +58,7 @@ static void graphicsThread(aStar astar) {
 
 int main() {
 	aStar astar(width, height);
-	std::thread graphics(graphicsThread, astar);
+    std::thread graphics(graphicsThread, astar);
 	graphics.join();
     return 0;
 }
