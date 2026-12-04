@@ -47,13 +47,14 @@ private:
 
 public:
 	std::vector<std::vector<cell*>> cells;
+	std::vector<cell*> getPossibleNeighbors(cell* c) const;
 	aStar(unsigned int width, unsigned int height) :
-		cells(height, std::vector<cell*>(width)),
-		gScore(height, std::vector<float>(width, std::numeric_limits<float>::max())),
-		fScore(height, std::vector<float>(width, std::numeric_limits<float>::max()))
+		cells(width, std::vector<cell*>(height)),
+		gScore(width, std::vector<float>(height, std::numeric_limits<float>::max())),
+		fScore(width, std::vector<float>(height, std::numeric_limits<float>::max()))
 	{
-		for (unsigned int y = 0; y < height; y++) {
-			for (unsigned int x = 0; x < width; x++) {
+		for (unsigned int x = 0; x < width; x++) {
+			for (unsigned int y = 0; y < height; y++) {
 				cells[x][y] = new cell(std::vector<cell*>(), vector2(static_cast<float>(x), static_cast<float>(y)));
 			}
 		}
