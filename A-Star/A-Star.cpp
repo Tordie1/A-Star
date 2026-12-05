@@ -70,6 +70,38 @@ std::vector<cell*> aStar::getPossibleNeighbors(cell* c) const {
 	return possibleNeighbors;
 }
 
-void aStar::findBestPath(cell* start, cell* end) {
-	openSet.push_back(start);
+float aStar::g(cell* c) {
+	int x = static_cast<int>(c->pos.x);
+	int y = static_cast<int>(c->pos.y);
+	return gScore[x][y];
+}
+
+float aStar::h(cell* c) {
+	// Manhattan distance heuristic
+	return abs(c->pos.x - endCell->pos.x) + abs(c->pos.y - endCell->pos.y);
+}
+
+float aStar::f(cell* c) {
+	int x = static_cast<int>(c->pos.x);
+	int y = static_cast<int>(c->pos.y);
+	return fScore[x][y];
+}
+
+void aStar::start(cell* startCell_, cell* endCell_) {
+	current = startCell_;
+	startCell = startCell_;
+	endCell = endCell_;
+	openSet.push_back(current);
+	gScore[static_cast<int>(current->pos.x)][static_cast<int>(current->pos.y)] = 0;
+	fScore[static_cast<int>(current->pos.x)][static_cast<int>(current->pos.y)] = h(current);
+}
+
+int aStar::iterateAlgorithm() {
+	if (openSet.empty()) {
+		return 1; // Found path
+	}
+	current = *std::min_element(openSet.begin(), openSet.end(), [this](cell* a, cell* b) {
+		return f(a) < f(b);
+	});
+	//std::cout << "Current cell: (" << current->pos.x << ", " << current->pos.y << ")\n";
 }

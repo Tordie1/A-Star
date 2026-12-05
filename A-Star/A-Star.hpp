@@ -30,9 +30,16 @@ struct vector2 {
 	}
 };
 
+enum cellState {
+	UNDEFINED,
+	OPEN,
+	CLOSED
+};
+
 struct cell {
 	vector2 pos;
 	std::vector<cell*> neighbors;
+	cellState state = UNDEFINED;
 	cell(std::vector<cell*>&& neighbors_, vector2 pos_) : neighbors(std::move(neighbors_)), pos(pos_) {}
 };
 
@@ -44,12 +51,20 @@ private:
 	std::vector<cell*> openSet;
 	std::vector<cell*> closedSet;
 	void generateMaze(cell* start);
+	float g(cell* c);
+	float h(cell* c);
+	float f(cell* c);
+	float tentative = 0;
 
 public:
 	std::vector<std::vector<cell*>> cells;
+	cell* current = nullptr;
 	std::vector<cell*> getPossibleNeighbors(cell* c) const;
+	cell* startCell = nullptr;
+	cell* endCell = nullptr;
 	aStar(unsigned int width, unsigned int height) :
 		cells(width, std::vector<cell*>(height)),
+		cameFrom(width, std::vector<cell*>(height, nullptr)),
 		gScore(width, std::vector<float>(height, std::numeric_limits<float>::max())),
 		fScore(width, std::vector<float>(height, std::numeric_limits<float>::max()))
 	{
@@ -60,5 +75,6 @@ public:
 		}
 		generateMaze(cells[0][0]);
 	}
-	void findBestPath(cell* start, cell* end);
+	void start(cell* startCell_, cell* endCell);
+	int iterateAlgorithm();
 };
