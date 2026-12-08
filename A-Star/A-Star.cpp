@@ -2,6 +2,8 @@
 #include <stack>
 #include <iostream>
 #include <random>
+#include <stdexcept>
+#include <algorithm>
 
 // Recursive backtracking algorithm
 void aStar::generateMaze(cell* start) {
@@ -94,14 +96,52 @@ void aStar::start(cell* startCell_, cell* endCell_) {
 	openSet.push_back(current);
 	gScore[static_cast<int>(current->pos.x)][static_cast<int>(current->pos.y)] = 0;
 	fScore[static_cast<int>(current->pos.x)][static_cast<int>(current->pos.y)] = h(current);
+	startCell->state = OPEN;
 }
 
 int aStar::iterateAlgorithm() {
 	if (openSet.empty()) {
 		return 1; // Found path
 	}
-	current = *std::min_element(openSet.begin(), openSet.end(), [this](cell* a, cell* b) {
-		return f(a) < f(b);
-	});
-	//std::cout << "Current cell: (" << current->pos.x << ", " << current->pos.y << ")\n";
+	current = openSet[0];
+	float minVal = fScore[static_cast<int>(current->pos.x)][static_cast<int>(current->pos.y)];
+	for (auto cell : openSet) {
+		int x = static_cast<int>(cell->pos.x);
+		int y = static_cast<int>(cell->pos.y);
+		if (fScore[x][y] < minVal) {
+			minVal = fScore[x][y];
+			current = cell;
+		}
+	}
+	auto it = std::find(openSet.begin(), openSet.end(), current);
+
+	if (current == endCell) {
+		return 1; // Found path
+	}
+
+	if (it == openSet.end()) {
+		throw std::runtime_error("Current cell not in open list");
+	}
+	openSet.erase(it);
+	closedSet.push_back(current);
+
+	current->state = CLOSED;
+
+	for (cell* neighbor : current->neighbors) {
+		if (std::find(closedSet.begin(), closedSet.end(), neighbor) != closedSet.end()) {
+			continue;
+		}
+		float tentative = gScore[static_cast<int>(current->pos.x)][static_cast<int>(current->pos.y)] + 1;
+		if (std::find(openSet.begin(), openSet.end(), neighbor) == openSet.end()) {
+			openSet.push_back(neighbor);
+			neighbor->state = OPEN;
+		}
+		else if (tentative >= gScore[static_cast<int>(neighbor->pos.x)][static_cast<int>(neighbor->pos.y)]) {
+			continue;
+		}
+		cameFrom[static_cast<int>(neighbor->pos.x)][static_cast<int>(neighbor->pos.y)] = current;
+		gScore[static_cast<int>(neighbor->pos.x)][static_cast<int>(neighbor->pos.y)] = tentative;
+		fScore[static_cast<int>(neighbor->pos.x)][static_cast<int>(neighbor->pos.y)] = gScore[static_cast<int>(neighbor->pos.x)][static_cast<int>(neighbor->pos.y)] + h(neighbor);
+	}
+	return 0;
 }

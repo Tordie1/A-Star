@@ -47,16 +47,16 @@ class aStar {
 private:
 	std::vector<std::vector<float>> gScore;
 	std::vector<std::vector<float>> fScore;
-	std::vector<std::vector<cell*>> cameFrom;
 	std::vector<cell*> openSet;
 	std::vector<cell*> closedSet;
-	void generateMaze(cell* start);
 	float g(cell* c);
 	float h(cell* c);
 	float f(cell* c);
 	float tentative = 0;
+	void generateMaze(cell* start);
 
 public:
+	std::vector<std::vector<cell*>> cameFrom;
 	std::vector<std::vector<cell*>> cells;
 	cell* current = nullptr;
 	std::vector<cell*> getPossibleNeighbors(cell* c) const;
@@ -75,6 +75,26 @@ public:
 		}
 		generateMaze(cells[0][0]);
 	}
-	void start(cell* startCell_, cell* endCell);
+	void start(cell* startCell_, cell* endCell_);
 	int iterateAlgorithm();
+	void reset() {
+		gScore = std::vector<std::vector<float>>(gScore.size(), std::vector<float>(gScore[0].size(), std::numeric_limits<float>::max()));
+		fScore = std::vector<std::vector<float>>(fScore.size(), std::vector<float>(fScore[0].size(), std::numeric_limits<float>::max()));
+		cell* current = nullptr;
+		cell* startCell = nullptr;
+		cell* endCell = nullptr;
+		openSet.clear();
+		closedSet.clear();
+		for (auto& row : cameFrom) {
+			std::fill(row.begin(), row.end(), nullptr);
+		}
+		for (auto& row : cells) {
+			for (auto& c : row) {
+				c->state = UNDEFINED;
+				c->neighbors.clear();
+			}
+		}
+		generateMaze(cells[0][0]);
+
+	}
 };
