@@ -2,13 +2,14 @@
 #include <iostream>
 #include "A-Star.hpp"
 #include <unordered_set>
+#include <cxxopts.hpp>
 
-const unsigned int width = 256;
-const unsigned int height = 144;
-const unsigned int scale = 6;
+unsigned int width = 256;
+unsigned int height = 144;
+unsigned int scale = 6;
 
-const unsigned int maxFramerate = 180;
-const unsigned int stepsPerFrame = 16;
+unsigned int maxFramerate = 60;
+unsigned int stepsPerFrame = 16;
 
 bool isFullscreen = false;
 sf::Vector2u lastSize;
@@ -100,7 +101,39 @@ static void drawMaze(sf::RenderWindow& window, aStar& astar) {
     window.display();
 }
 
-int main() {
+int main(int argc, char** argv) {
+	// arguments: width height scale maxFramerate stepsPerFrame
+    	cxxopts::Options options("A*", "A* pathfinding visualization");
+
+	options.add_options()
+		("width", "Width of the maze", cxxopts::value<int>()->default_value("256"))
+		("height", "Height of the maze", cxxopts::value<int>()->default_value("144"))
+		("scale", "Scale of the maze", cxxopts::value<int>()->default_value("6"))
+		("maxFramerate", "Maximum framerate", cxxopts::value<int>()->default_value("60"))
+		("stepsPerFrame", "Steps per frame", cxxopts::value<int>()->default_value("8"))
+        ;
+
+	try {
+		auto result = options.parse(argc, argv);
+        width = result["width"].as<int>();
+        height = result["height"].as<int>();
+        scale = result["scale"].as<int>();
+        maxFramerate = result["maxFramerate"].as<int>();
+        stepsPerFrame = result["stepsPerFrame"].as<int>();
+	}
+	catch (const cxxopts::exceptions::parsing& e) {
+		std::cerr << "Error parsing options: " << e.what() << std::endl;
+		return 1;
+	}
+    catch (const cxxopts::exceptions::specification& e) {
+        std::cerr << "Specification error: " << e.what() << std::endl;
+        return 1;
+    }
+    catch (const cxxopts::exceptions::exception& e) {
+        std::cerr << "cxxopts error: " << e.what() << std::endl;
+        return 1;
+    }
+
 	aStar astar(width, height);
     optimizeMazeGraphics(astar);
 
@@ -143,6 +176,9 @@ int main() {
                     }
                     window.setFramerateLimit(maxFramerate);
                     window.setView(view);
+                    if (icon.loadFromFile("icon.png")) {
+                        window.setIcon(icon.getSize(), icon.getPixelsPtr());
+                    }
                     isFullscreen = !isFullscreen;
                 }
             }
