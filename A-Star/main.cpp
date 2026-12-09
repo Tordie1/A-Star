@@ -7,7 +7,7 @@ const unsigned int width = 256;
 const unsigned int height = 144;
 const unsigned int scale = 6;
 
-const unsigned int maxFramerate = 60;
+const unsigned int maxFramerate = 180;
 const unsigned int stepsPerFrame = 16;
 
 bool isFullscreen = false;
@@ -128,25 +128,24 @@ int main() {
                 window.close();
             }
 
-            /* holy moly fullscreening in sfml is stupid
             if (event->is<sf::Event::KeyPressed>()) {
                 const auto* keyPressed = event->getIf<sf::Event::KeyPressed>();
+				// Toggle fullscreen on F11
                 if (keyPressed->code == sf::Keyboard::Key::F11) {
-                    isFullscreen = !isFullscreen;
-
-                    window.close();
-
                     if (isFullscreen) {
-                        windowedSize = window.getSize();
-                        sf::VideoMode mode = sf::VideoMode::getDesktopMode();
-                        window.create(mode, "Fullscreen Mode", sf::State::Fullscreen);
+                        sf::VideoMode mode(windowedSize);
+                        window.create(mode, "A*", sf::State::Windowed);
                     }
                     else {
-                        sf::VideoMode mode(windowedSize);
-                        window.create(mode, "Windowed Mode", sf::State::Windowed);
+                        windowedSize = window.getSize();
+                        sf::VideoMode mode = sf::VideoMode::getDesktopMode();
+                        window.create(mode, "A*", sf::State::Fullscreen);
                     }
+                    window.setFramerateLimit(maxFramerate);
+                    window.setView(view);
+                    isFullscreen = !isFullscreen;
                 }
-            }*/
+            }
         }
         for (int i = 0; i < stepsPerFrame; i++) {
             if (waitTime > 0) {
@@ -164,7 +163,7 @@ int main() {
                 pathFound = astar.iterateAlgorithm() == 1;
             }
             else {
-                waitTime = maxFramerate * stepsPerFrame;
+                waitTime = (maxFramerate * stepsPerFrame);
             }
         }
         drawMaze(window, astar);
